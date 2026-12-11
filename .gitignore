@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+har.zip
+UCI HAR Dataset/
+*.log
+report/check.*
+*.aux
+*.out
+.ruff_cache/
