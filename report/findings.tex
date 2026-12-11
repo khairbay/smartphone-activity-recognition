@@ -1,0 +1,111 @@
+\section{Results}
+
+
+\begin{table}[t]
+\caption{Intact test performance (\%). Neural results show the mean and sample standard deviation over three seeds.}
+\label{main}
+\centering
+\begin{tabular}{llrr}
+\toprule
+Input & Classifier & Accuracy & Macro F1\\
+\midrule
+Raw & Logistic & 56.94 & 54.43\\
+Raw & MLP & $88.52\pm0.40$ & $88.46\pm0.41$\\
+Raw & CNN & $90.48\pm1.47$ & $90.36\pm1.52$\\
+Raw & LSTM & $88.70\pm0.62$ & $88.70\pm0.65$\\
+\midrule
+Engineered & Logistic & 93.93 & 94.07\\
+Engineered & MLP & $92.69\pm0.50$ & $92.69\pm0.51$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Intact windows}
+At the three learning rates in ascending order, validation macro F1 was 89.62, 89.83 and 90.71\% for the CNN and 88.55, 89.64 and 89.39\% for the LSTM. We therefore used 0.005 and 0.003, respectively. On the 2,947 held-out windows, the CNN led the raw MLP by 1.90 macro F1 points. The LSTM's lead was only 0.24 points (Table~\ref{main}). These results give little evidence for a general advantage of recurrence over flattening.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.96\textwidth]{learning.pdf}
+\caption{Accuracy by epoch for the selected learning rates. Each line shows a seed. Training accuracy accumulates over minibatches, and validation accuracy uses the end-of-epoch checkpoint. Runs end at different epochs under the same patience rule.}
+\label{curves}
+\end{figure*}
+
+\subsection{Which activities need consecutive motion?}
+The most striking change in Fig.~\ref{order} is for descending stairs. Scrambling individual timesteps cut CNN F1 from 91.1 to 15.8\%. Preserving 0.16 s at a time brought it back to 91.3\%. Ascending stairs showed a similar recovery, from 31.6 to 86.9\% against an intact score of 88.5\%. Level walking recovered more gradually, reaching 93.6\% at eight samples and 97.5\% at 32, compared with 97.9\% intact.
+
+The LSTM was more sensitive to the order of short blocks. At eight samples its upstairs F1 was 75.7\%, 12.8 points below its intact score. With 32 samples it reached 88.3\%. For level walking the corresponding scores were 81.8, 91.8 and 92.8\% for eight samples, 32 samples and intact windows. Lying down barely changed in either model. Sitting and standing were harder to separate even with intact windows.
+
+Training on the shuffled distribution changes the interpretation. With individual samples permuted, CNN macro F1 rose from 59.45 to 85.86\% after retraining, and LSTM macro F1 rose from 69.49 to 86.01\%. The models can still learn from the range of motion and relationships between simultaneous channels. For the retrained CNN, walking remained 14.2 points below intact F1 while sitting gained 2.0 points. The largest residual losses concentrate in movement classes. No class provides clear evidence that the entire 2.56 s must remain in order.
+
+\subsection{Why does logistic regression perform well?}
+Moving from raw to engineered inputs improved logistic regression by 39.63 macro F1 points and the MLP by 4.23. The ranking reversed. The MLP led by 34.03 points on raw inputs, while logistic regression led by 1.38 on engineered features.
+
+The strongest standardized coefficient for both sitting and standing was the entropy of X-axis gyroscope jerk, with opposite signs ($-3.23$ and $+3.10$). The Y-axis mean gravity component also separated these classes ($+1.10$ and $-1.51$). For level walking, the correlation between X and Y acceleration jerk carried a positive weight of 0.58. The X--Y body acceleration correlation contributed positively to walking ($+0.53$) and negatively to descending stairs ($-0.46$).
+
+\begin{table}[t]
+\caption{Logistic regression refitted after feature removal. Loss is relative to the full 561-feature macro F1, in points.}
+\centering
+\begin{tabular}{lrr}
+\toprule
+Removed family & Macro F1 (\%) & Loss\\
+\midrule
+Gyroscope & 90.31 & 3.75\\
+Gravity and angles & 91.87 & 2.19\\
+Frequency domain & 93.37 & 0.69\\
+Jerk & 93.50 & 0.57\\
+Three gravity means & 94.02 & 0.04\\
+\bottomrule
+\end{tabular}
+\label{omit}
+\end{table}
+
+Refitting clarifies how much of this information is replaceable (Table~\ref{omit}). Removing all gyroscope features reduced sitting F1 from 91.35 to 81.54\%. Removing gravity and angle features reduced lying F1 from 96.53 to 87.90\%. Removing only the three gravity means had little effect overall. Other summaries of the same signal, including its extrema, can retain orientation information. Coefficient size alone would have obscured this redundancy.
+
+
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.96\textwidth]{confusion.pdf}
+\caption{Confusion matrices on intact test windows. Cells show percentages within each true activity, pooled across seeds. Blank cells indicate zero predictions. Up and Down denote walking upstairs and downstairs.}
+\label{confusion}
+\end{figure*}
+
+\subsection{Where the CNN and LSTM disagree}
+Walking produced the largest class F1 gap in favor of the CNN (5.04 points), followed by standing (2.44), downstairs (1.45) and lying (1.06). The two models were within 0.06 points on sitting and upstairs. Of 496 walking windows, the LSTM labeled 33.3 as stairs on average, compared with 5.7 for the CNN. Both models frequently confused postures (Fig.~\ref{confusion}). The CNN predicted standing for 106.7 sitting windows per run and sitting for 54.3 standing windows. The LSTM made 92.0 and 88.0 such errors, respectively.
+
+\begin{table}[t]
+\caption{Accuracy (\%) by held-out subject. Positive differences favor the CNN. The final column counts additional correct windows per run, averaged across seeds.}
+\centering
+\begin{tabular}{rrrrrr}
+\toprule
+ID & Windows & CNN & LSTM & Gap (pp) & Extra correct\\
+\midrule
+2 & 302 & 88.96 & 88.08 & $+0.88$ & $+2.7$\\
+4 & 317 & 88.85 & 87.80 & $+1.05$ & $+3.3$\\
+9 & 288 & 77.08 & 67.25 & $+9.84$ & $+28.3$\\
+10 & 294 & 62.36 & 59.07 & $+3.29$ & $+9.7$\\
+12 & 320 & 96.15 & 97.81 & $-1.67$ & $-5.3$\\
+13 & 327 & 97.96 & 95.92 & $+2.04$ & $+6.7$\\
+18 & 364 & 98.63 & 96.25 & $+2.38$ & $+8.7$\\
+20 & 354 & 96.89 & 97.36 & $-0.47$ & $-1.7$\\
+24 & 381 & 99.91 & 99.91 & 0.00 & 0.0\\
+\bottomrule
+\end{tabular}
+\label{people}
+\end{table}
+
+The CNN averaged 52.3 more correct predictions per run. Subject 9 alone contributed 28.3 (54\% of the net difference), including 16 additional correct standing windows and 10.7 additional correct walking windows. Subject 10 was hardest for both models, yet contributed a smaller gap. The LSTM did better on subjects 12 and 20 (Table~\ref{people}). The aggregate difference depends appreciably on which people are held out.
+
+\section{Interpretation and limitations}
+Both networks continued to improve on fitting data after validation gains slowed (Fig.~\ref{curves}). Selecting checkpoints on four validation participants limits what we can infer about other populations. The six activities were recorded with one phone placement. Overlapping windows from nine test participants provide fewer independent observations than the window count suggests.
+
+Block shuffling introduces discontinuities, and some adjacent blocks can remain together by chance. A drop under test-only shuffling therefore combines loss of ordering with unfamiliar transitions. Retraining controls part of this mismatch, although learning rates were selected on intact data. The CNN also averages local activations over time, so its architecture already limits how much it can exploit the global order of motion.
+
+The raw logistic model illustrates why the input matters. It labeled 90.1\% of lying windows correctly but only 25.2\% of level walking windows. A linear score gives a fixed weight to each channel at each time position. If a step starts at different offsets, a peak can move between positions. Correlations and spectral summaries can describe that motion across a window. This is one plausible explanation for the gain on walking, where recall reached 99.6\% with engineered inputs.
+
+\section{Conclusion}
+Short stretches of motion accounted for most of the CNN's advantage on walking and stairs. The LSTM benefited from longer stretches, particularly for ascending stairs. The strongest overall result came from logistic regression on engineered summaries. Its poor performance on the same flattened inputs as the MLP shows why comparing architectures across different representations can be misleading.
+
+
+
+

@@ -1,0 +1,23 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{booktabs,graphicx,amsmath,xcolor}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{../results/}}
+\begin{document}
+\title{How Much Temporal Order Does Smartphone Activity Recognition Need?}
+\author{\IEEEauthorblockN{Koldas Khairbay, Ramazan Berik, Daryn Izbassarov, Alizhan Karaman and Adlet Dautbek}
+\IEEEauthorblockA{Group 03, CSCI 494 Deep Learning, Fall 2026}}
+\maketitle
+\input{abstract}
+\input{methods}
+\input{findings}
+\newpage
+\section*{Code and data}
+The \href{https://github.com/khairbay/smartphone-activity-recognition}{GitHub repository} contains the Colab notebook, scripts, predictions, confusion matrices and training histories. The notebook retrieves the original data from UCI \cite{uci}.
+
+\begin{thebibliography}{3}
+\bibitem{deep} F. J. Ord\'o\~nez and D. Roggen, “Deep convolutional and LSTM recurrent neural networks for multimodal wearable activity recognition,” \emph{Sensors}, vol. 16, no. 1, art. 115, 2016, doi: 10.3390/s16010115.
+\bibitem{uci} J. Reyes-Ortiz, D. Anguita, A. Ghio, L. Oneto, and X. Parra, “Human Activity Recognition Using Smartphones,” UCI Machine Learning Repository, 2012, doi: \href{https://doi.org/10.24432/C54S4K}{10.24432/C54S4K}.
+\bibitem{anguita} D. Anguita, A. Ghio, L. Oneto, X. Parra, and J. L. Reyes-Ortiz, “A public domain dataset for human activity recognition using smartphones,” in \emph{Proc. ESANN}, Bruges, Belgium, 2013, pp. 437--442.
+\end{thebibliography}
+\end{document}
+

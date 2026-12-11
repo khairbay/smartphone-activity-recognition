@@ -1,0 +1,31 @@
+\section{Research question}
+A person climbing stairs and a person walking on level ground both take repeated steps. A classifier might tell them apart from the shape of a single step, the timing of successive steps, or the distribution of acceleration alone. Intact-window scores cannot distinguish these explanations. We therefore vary how much consecutive motion survives within each window.
+
+Convolutional and recurrent layers have been combined to model wearable sensor data \cite{deep}. We study them separately. We also ask how much of the gap between a linear classifier and a neural network comes from the representation each receives. Engineered features already encode properties such as frequency content. A linear boundary in that space can express a complex rule on the original readings.
+
+\section{Experimental design}
+\subsection{Participants and measurements}
+UCI HAR contains 10,299 windows from 30 volunteers performing six activities with a waist-mounted smartphone \cite{uci,anguita}. Each window spans 128 samples at 50 Hz (2.56 s), with 50\% overlap. The nine channels are three axes each of body acceleration, total acceleration and angular velocity. We call these supplied signals raw inputs, although the dataset authors have already filtered them.
+
+We retain the official nine-person test set. A fixed draw (NumPy seed 42) assigns four development subjects to validation and the other 17 to fitting. Whole-person assignment keeps overlapping windows from the same person in one partition. We standardize each channel over fitting windows and time points. For the 561 supplied features we estimate a separate mean and scale per column on the same fitting subjects.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.96\textwidth]{order.pdf}
+\caption{Mean test F1 (\%) by activity. Columns give the number of consecutive samples kept together before permuting blocks. The top row applies each perturbation to the intact-trained models. The bottom row repeats training under the same perturbation. The intact reference is shared across rows.}
+\label{order}
+\end{figure*}
+
+\subsection{Controlled comparisons}
+The multilayer perceptron (MLP) has two rectified hidden layers of widths 128 and 64. It and $L_2$-regularized multinomial logistic regression ($C=1$) receive the same 1,152 entries in time-major order, then the same 561 standardized features in a separate fit. We rank absolute standardized coefficients within each class and measure the change in macro F1 after refitting without each feature family. Families overlap, so their effects cannot be added.
+
+The 1D CNN applies two width-five convolutions with 32 and 64 filters, rectification after each, width-two max pooling after the first and global average pooling after the second. Each final local activation sees at most 14 input samples. The LSTM uses the final hidden state of a single 64-unit layer. Each network ends in six logits.
+
+We use Adam, cross-entropy, batches of 128 and at most 30 epochs. We restore the checkpoint with the highest validation macro F1 and stop after five epochs without improvement. For both sequence models we try learning rates of 0.001, 0.003 and 0.005 with seed 0. We keep the winning checkpoint and repeat the selected setting with seeds 1 and 2. The MLP uses 0.001 throughout. This matches trial and epoch budgets across sequence models. Wall-clock cost can differ.
+
+\subsection{What survives shuffling?}
+For each window we independently permute contiguous blocks of $b$ samples. All nine channels move together. With $b=1$, the window retains its observations and their joint distribution but loses their original ordering. Blocks of 8, 16 and 32 retain 0.16, 0.32 and 0.64 s of consecutive motion, respectively. We use identical permutations for both architectures, with separate draws by seed and partition.
+
+First we evaluate an intact-trained checkpoint on each perturbed test set. This measures sensitivity to a change in input. Second we train from scratch with a fixed shuffled version of each partition, keeping the selected learning rate. This tests what remains learnable under that transformation. We average per-run metrics over three seeds and use one fit for deterministic logistic regression. Seed variation describes training and permutation variability. The same nine people appear in every run.
+
+

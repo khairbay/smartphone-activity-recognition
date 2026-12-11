@@ -19,7 +19,7 @@ for key in data.files:
     run = dict(model=name, seed=int(seed), train=int(train), test=int(test))
     pred = data[key]
     p, r, f, n = precision_recall_fscore_support(
-        truth, pred, labels=range(6), zero_division=0
+        truth, pred, labels=range(6), average=None, zero_division=0
     )
     scores.append(dict(**run, accuracy=(truth == pred).mean(), macro_f1=f.mean()))
     for i, activity in enumerate(activities):
@@ -139,3 +139,33 @@ for col, model in enumerate(["CNN", "LSTM"]):
         ax.tick_params(length=0)
         ax.spines[:].set_visible(False)
 fig.savefig(root / "order.pdf")
+
+# Pool counts across seeds, then normalize each true activity separately.
+counts = pd.DataFrame(matrices).query("train == 128 and test == 128")
+fig, axes = plt.subplots(2, 3, figsize=(10, 6), layout="constrained")
+labels = ["Walk", "Up", "Down", "Sit", "Stand", "Lie"]
+for ax, name in zip(
+    axes.flat, ["LR-raw", "MLP-raw", "LR-561", "MLP-561", "CNN", "LSTM"]
+):
+    table = (
+        counts[counts.model == name].groupby("actual")[activities].sum().loc[activities]
+    )
+    percent = table.to_numpy() / table.sum(axis=1).to_numpy()[:, None] * 100
+    ax.imshow(percent, cmap="Blues", vmin=0, vmax=100)
+    for (i, j), value in np.ndenumerate(percent):
+        if value > 0:
+            ax.text(
+                j,
+                i,
+                f"{value:.1f}",
+                ha="center",
+                va="center",
+                color="white" if value > 65 else "#142636",
+            )
+    ax.set_xticks(range(6), labels)
+    ax.set_yticks(range(6), labels)
+    ax.set_title(name)
+    ax.set(xlabel="Predicted", ylabel="Actual")
+    ax.tick_params(length=0)
+fig.savefig(root / "confusion.pdf")
+
